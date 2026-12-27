@@ -31,22 +31,48 @@ import boostyBg from "@ui/assets/boosty-bg.png?inline";
 import { FaDiscord, FaGithub } from "react-icons/fa";
 import { SiBoosty } from "react-icons/si";
 import { RxUpdate } from "react-icons/rx";
+import { Search, X, SlidersHorizontal, Palette, Wrench } from "lucide-react";
 
 const IS_DEV = false;
 const DISCORD_INVITE_URL = "https://discord.gg/4nK7nk2sY8";
 const BOOSTY_URL = "https://boosty.to/yandexmusic";
-const GITHUB_REPO_URL = "https://github.com/Stephanzion/YandexMusicBetaMod/";
+const GITHUB_REPO_URL = "https://github.com/a01538523-glitch/Melorvix/";
+
+function isNewerVersion(remote: string, local: string) {
+  const parse = (value: string) => /^\d+\.\d+\.\d+$/.test(value) ? value.split(".").map(Number) : null;
+  const next = parse(remote);
+  const current = parse(local);
+  if (!next || !current) return false;
+  for (let i = 0; i < 3; i++) {
+    if (next[i]! !== current[i]!) return next[i]! > current[i]!;
+  }
+  return false;
+}
 
 export default function App() {
   const [mountNode, setMountNode] = useState<HTMLDivElement | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(IS_DEV);
   const [devtoolsEnabled, setDevtoolsEnabled] = useState(false);
+  const [section, setSection] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const sections = [
+    { id: "all", label: "Все", icon: SlidersHorizontal },
+    { id: "appearance", label: "Внешний вид", icon: Palette },
+    { id: "settings", label: "Настройки", icon: Wrench },
+  ];
+  const matches = (group: string, title: string) =>
+    (!search.trim() && (section === "all" || section === group)) ||
+    (!!search.trim() && title.toLocaleLowerCase("ru").includes(search.trim().toLocaleLowerCase("ru")));
+  const item = (group: string, title: string, content: React.ReactNode) => (
+    <div hidden={!matches(group, title)}>{content}</div>
+  );
 
   const appMetaQuery = useQuery({
     queryKey: ["appMeta"],
     queryFn: async () => {
       const data = await fetch(
-        "https://raw.githubusercontent.com/Stephanzion/YandexMusicBetaMod/refs/heads/master/.meta/meta.json",
+        "https://raw.githubusercontent.com/a01538523-glitch/Melorvix/refs/heads/master/.meta/meta.json",
       );
       if (data.status !== 200) {
         throw new Error("Failed to fetch app meta");
@@ -120,7 +146,7 @@ export default function App() {
             backgroundImage: `url(${logo})`,
           }}
         ></div>
-        <span className="trigger-text hidden lg:inline">Меню мода</span>
+        <span className="trigger-text hidden lg:inline">Melorvix</span>
         <Toaster position="bottom-right" />
       </SheetTrigger>
 
@@ -132,7 +158,7 @@ export default function App() {
     <ThemeProvider>
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         {mountNode && createPortal(sheetTrigger, mountNode)}
-        <SheetContent side="left" className="w-full" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <SheetContent side="left" className="mod-panel w-full gap-0 border-r lg:max-w-md" onOpenAutoFocus={(e) => e.preventDefault()}>
           <div
             id="header"
             className="flex items-center justify-between px-4"
@@ -142,7 +168,7 @@ export default function App() {
             }}
           ></div>
 
-          <div className="bg-secondary/20 m-3 mb-0 flex justify-between rounded-md border px-4 py-2 shadow-sm">
+          <div className="mod-panel-header flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div
                 className="h-6 w-6 bg-contain bg-no-repeat"
@@ -150,7 +176,7 @@ export default function App() {
                   backgroundImage: `url(${logo})`,
                 }}
               />
-              <span className="text-foreground text-base font-semibold">Yandex Music Mod</span>
+              <SheetTitle className="text-foreground text-lg font-semibold">Melorvix</SheetTitle>
               <span className="text-muted-foreground text-xs font-semibold">v{import.meta.env.VITE_MOD_VERSION}</span>
             </div>
 
@@ -184,7 +210,26 @@ export default function App() {
                   <p>Исходный код на Github</p>
                 </TooltipContent>
               </Tooltip>
+              <Button variant="ghost" size="icon" aria-label="Закрыть меню" onClick={() => setIsSheetOpen(false)}>
+                <X className="size-4" />
+              </Button>
             </div>
+          </div>
+
+          <SheetDescription className="sr-only">Настройки интерфейса и функций мода</SheetDescription>
+          <div className="mod-panel-controls">
+            <label className="mod-search">
+              <Search className="size-4 shrink-0" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по настройкам" aria-label="Поиск по настройкам" />
+              {search && <button type="button" aria-label="Очистить поиск" onClick={() => setSearch("")}><X className="size-4" /></button>}
+            </label>
+            <nav className="mod-tabs" aria-label="Разделы настроек">
+              {sections.map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" aria-pressed={section === id && !search} onClick={() => { setSection(id); setSearch(""); }}>
+                  <Icon className="size-4" />{label}
+                </button>
+              ))}
+            </nav>
           </div>
 
           <ScrollArea
@@ -196,7 +241,7 @@ export default function App() {
 
             {appMetaQuery.isSuccess &&
               appMetaQuery.data &&
-              appMetaQuery.data.modStable !== import.meta.env.VITE_MOD_VERSION && (
+              isNewerVersion(appMetaQuery.data.modStable, import.meta.env.VITE_MOD_VERSION) && (
                 <div
                   className="m-4 py-4 px-5 flex flex-row justify-center items-center gap-3 bg-secondary border-border rounded-xl hover:scale-105 transition-all cursor-pointer"
                   onClick={() => window.open(appMetaQuery.data.downloadUrl, "_blank", "noreferrer")}
@@ -211,26 +256,25 @@ export default function App() {
                 </div>
               )}
 
-            <Downloader />
-            <NewYearSnowfall />
-            <DiscordRPC />
-            <AutoLiker />
-            <CustomThemes />
-            <FontChanger />
-            <ScaleChanger />
-            <AutoBestQuality />
-
-            <Settings />
-            <Devtools />
+            {item("settings", "Скачать треки", <Downloader />)}
+            {item("appearance", "Падающий снежок", <NewYearSnowfall />)}
+            {item("settings", "Интеграция с Discord", <DiscordRPC />)}
+            {item("settings", "Перенести треки из плейлиста", <AutoLiker />)}
+            {item("appearance", "Интерфейс и тема", <CustomThemes />)}
+            {item("appearance", "Замена шрифтов", <FontChanger />)}
+            {item("appearance", "Размер интерфейса", <ScaleChanger />)}
+            {item("settings", "Авто-выбор качества", <AutoBestQuality />)}
+            {item("settings", "Настройки", <Settings />)}
+            {item("settings", "Для разработчиков", <Devtools />)}
 
             {devtoolsEnabled && (
               <>
-                <ExperimentsToggle />
+                {item("settings", "Экспериментальные функции", <ExperimentsToggle />)}
                 {/* <Playground /> */}
               </>
             )}
 
-            <div className="flex flex-col gap-4 justify-center items-center m-6 ">
+            <div hidden={!!search || section !== "all"} className="mod-community flex flex-col gap-4 justify-center items-center m-6 ">
               <div
                 className="py-3 px-2 w-full flex flex-row justify-center items-center gap-4 border-violet-400 border-1 rounded-xl hover:scale-105 transition-all cursor-pointer opacity-90 dark:opacity-100"
                 style={{
@@ -243,7 +287,7 @@ export default function App() {
               >
                 <FaDiscord className="text-white h-[2.5rem]! w-[2.5rem]!" fill="currentColor" />
                 <div className="flex flex-col gap-1 justify-center items-start">
-                  <span className="text-white text-lg font-semibold">Yandex Music Mod</span>
+                  <span className="text-white text-lg font-semibold">Сообщество исходного проекта</span>
                   <span className="text-slate-200 text-sm mt-[-3px]">Присоединяйтесь к нам в Discord</span>
                 </div>
               </div>
@@ -267,13 +311,8 @@ export default function App() {
             </div>
           </ScrollArea>
 
-          <div className="m-4 flex flex-row">
-            <Button variant="default" className="flex-1 opacity-0" onClick={() => setIsSheetOpen(false)}>
-              Сохранить
-            </Button>
-            <Button variant="outline" className="text-foreground flex-1" onClick={() => setIsSheetOpen(false)}>
-              Назад
-            </Button>
+          <div className="mod-panel-footer">
+            <Button variant="outline" className="w-full" onClick={() => setIsSheetOpen(false)}>Закрыть</Button>
           </div>
         </SheetContent>
       </Sheet>
