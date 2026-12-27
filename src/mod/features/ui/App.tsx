@@ -23,6 +23,8 @@ import { CustomThemes } from "@ui/components/custom-themes";
 import { NewYearSnowfall, NewYearSnowfallAnimation } from "@ui/components/snowfall-animation";
 
 import { Button } from "./components/ui/button";
+import { Switch } from "./components/ui/switch";
+import { Label } from "./components/ui/label";
 
 import logo from "@ui/assets/logo.webp?inline";
 import discordBg from "@ui/assets/discord-bg.png?inline";
@@ -53,6 +55,7 @@ export default function App() {
   const [mountNode, setMountNode] = useState<HTMLDivElement | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(IS_DEV);
   const [devtoolsEnabled, setDevtoolsEnabled] = useState(false);
+  const [compactMenu, setCompactMenu] = useState(true);
   const [section, setSection] = useState("all");
   const [search, setSearch] = useState("");
 
@@ -67,6 +70,21 @@ export default function App() {
   const item = (group: string, title: string, content: React.ReactNode) => (
     <div hidden={!matches(group, title)}>{content}</div>
   );
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(window.yandexMusicMod.getStorageValue("melorvix/compactMenu"))
+      .then((value) => {
+        if (active && typeof value === "boolean") setCompactMenu(value);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("melorvix-compact-menu", compactMenu);
+    return () => document.documentElement.classList.remove("melorvix-compact-menu");
+  }, [compactMenu]);
 
   const appMetaQuery = useQuery({
     queryKey: ["appMeta"],
@@ -230,6 +248,20 @@ export default function App() {
                 </button>
               ))}
             </nav>
+            <div className="mod-compact-setting">
+              <div>
+                <Label htmlFor="melorvix-compact-menu">Компактное меню</Label>
+                <p>Скрыть подкасты, концерты и детский раздел в боковом меню.</p>
+              </div>
+              <Switch
+                id="melorvix-compact-menu"
+                checked={compactMenu}
+                onCheckedChange={(value) => {
+                  setCompactMenu(value);
+                  window.yandexMusicMod.setStorageValue("melorvix/compactMenu", value);
+                }}
+              />
+            </div>
           </div>
 
           <ScrollArea
