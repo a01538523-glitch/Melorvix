@@ -1,4 +1,5 @@
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { DiscoveryMenu } from "./DiscoveryMenu";
 import { useQuery } from "@tanstack/react-query";
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@ui/components/ui/sheet";
@@ -174,6 +175,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
+      <DiscoveryMenu />
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         {mountNode && createPortal(sheetTrigger, mountNode)}
         <SheetContent side="left" className="mod-panel w-full gap-0 border-r lg:max-w-md" onOpenAutoFocus={(e) => e.preventDefault()}>

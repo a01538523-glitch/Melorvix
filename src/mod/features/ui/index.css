@@ -261,3 +261,71 @@ div[data-test-id="LIKES_HISTORY_COVERS"] {
 div[class*="PageHeaderArtist_donateControl__"] {
   display: none !important;
 }
+/* Music discovery controls */
+.melorvix-discovery-links {
+  display: flex;
+  flex-direction: column;
+}
+.melorvix-discovery-links button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--ym-controls-color-primary-text-enabled, inherit);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.melorvix-discovery-links button:hover {
+  background: var(--ym-surface-color-primary-enabled-list, rgba(128, 128, 128, .15));
+}
+.melorvix-discovery-links svg { flex-shrink: 0; }
+.melorvix-discovery-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border: 1px solid var(--border, #505057);
+  border-radius: 20px;
+  background: var(--background, #222226);
+  color: var(--foreground, #fff);
+  padding: 0;
+  z-index: 10000;
+}
+.melorvix-discovery-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.melorvix-discovery-content { padding: 24px; }
+.melorvix-discovery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.melorvix-discovery-header h2 { font-size: 24px; font-weight: 700; }
+.melorvix-discovery-header button { padding: 6px; cursor: pointer; }
+.melorvix-discovery-content p { margin: 8px 0 18px; opacity: .8; }
+.melorvix-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.melorvix-discovery-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 70px;
+  padding: 12px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+.melorvix-discovery-grid a:hover { filter: brightness(1.12); }
+.melorvix-discovery-dialog :focus-visible,
+.melorvix-discovery-links button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
