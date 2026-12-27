@@ -1,5 +1,5 @@
 {
-  "name": "yandexmusicpatcher-2",
+  "name": "melorvix",
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -27,6 +27,7 @@
     "@types/js-yaml": "^4.0.9"
   },
   "devDependencies": {
+    "vite": "7.1.3",
     "7zip-min": "^2.1.0",
     "@monaco-editor/react": "^4.7.0",
     "@radix-ui/react-accordion": "^1.2.12",
