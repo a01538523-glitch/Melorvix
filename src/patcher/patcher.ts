@@ -14,8 +14,6 @@ const __dirname = path.dirname(__filename);
 const __projectRoot = path.resolve(__dirname, "..", "..");
 
 export async function processBuild(build: AppBuild) {
-  const isMacOS = process.platform === "darwin";
-
   const buildDir = path.resolve(path.join(__projectRoot, ".versions", build.version));
   const tempDir = path.join(buildDir, "temp");
   const buildBinaryPath = path.join(tempDir, "build.bin");
@@ -73,6 +71,14 @@ export async function processBuild(build: AppBuild) {
     return;
   }
 
+  if (appIconPath) {
+    logProgress(`✔️   Found app icon`);
+    fs.copyFileSync(appIconPath, path.join(buildDir, "icon.ico"));
+  } else {
+    logProgress(`❌ app icon was not found inside the extracted installer for ${build.version}`);
+    return;
+  }
+
   try {
     asar.extractAll(appAsarPath, buildSourceDir);
     logProgress(`✔️   Extracted app.asar`);
@@ -82,15 +88,12 @@ export async function processBuild(build: AppBuild) {
   }
 
   try {
-    fs.mkdirSync(path.join(buildModdedDir, "assets"), { recursive: true });
-    fs.copyFileSync(appIconPath, path.join(buildModdedDir, "assets", "icon.ico"));
-    fs.copyFileSync(path.join(__projectRoot, "yaicon.png"), path.join(buildModdedDir, "assets", "icon.png"));
-    if (isMacOS) {
-      fs.copyFileSync(path.join(__projectRoot, "yaicon.png"), path.join(buildModdedDir, "assets", "icon.icns"));
-    }
+    fs.mkdirSync(path.join(buildDir, "src", "assets"));
+    fs.copyFileSync(appIconPath, path.join(buildDir, "src", "assets", "icon.ico"));
+    fs.copyFileSync(path.join(__projectRoot, "yaicon.png"), path.join(buildDir, "src", "assets", "icon.png"));
     logProgress(`✔️   Extracted app icons`);
   } catch (error) {
-    logProgress(`❌ Failed to extract app icons: ${error}`);
+    logProgress(`❌ Failed to extract app.asar: ${error}`);
     return;
   }
 
@@ -152,15 +155,14 @@ export async function processBuild(build: AppBuild) {
   packageJsonContents.author = "Stephanzion [github.com/Stephanzion]";
   packageJsonContents.build = {
     appId: "ru.yandex.desktop.music.mod",
-    productName: "Яндекс Музыка",
+    productName: "Melorvix",
     win: {
       icon: "assets/icon.ico",
+      artifactName: "Melorvix-${env.VITE_MOD_VERSION}-setup.exe",
       requestedExecutionLevel: "requireAdministrator",
     },
     mac: {
-      icon: "assets/icon.icns",
-      category: "public.app-category.music",
-      target: "default",
+      icon: "assets/icon.ico",
     },
     linux: {
       icon: "assets/icon.png",
@@ -173,6 +175,16 @@ export async function processBuild(build: AppBuild) {
       },
     ],
   };
+
+  // The client includes this package, but its version is not on the public npm registry.
+  const certificatePackage = path.join(buildSourceDir, "node_modules", "@yandex-music-int", "electron-certificate-verification");
+  if (fs.existsSync(certificatePackage)) {
+    const vendorDir = path.join(buildModdedDir, "vendor", "electron-certificate-verification");
+    fs.mkdirSync(path.dirname(vendorDir), { recursive: true });
+    fs.cpSync(certificatePackage, vendorDir, { recursive: true });
+    packageJsonContents.dependencies["@yandex-music-int/electron-certificate-verification"] =
+      "file:./vendor/electron-certificate-verification";
+  }
 
   logProgress(`🛠️  Merge dependencies`);
 
@@ -314,7 +326,6 @@ export async function processBuild(build: AppBuild) {
       "https://plus.yandex.net/*",
       "https://yandex.ru/ads/*",
       "https://strm.yandex.ru/ping",
-      "https://yandex.ru/an/*",
     ];
 
     indexJsContents = indexJsContents.replace(
