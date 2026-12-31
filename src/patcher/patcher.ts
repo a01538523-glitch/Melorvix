@@ -458,7 +458,7 @@ export async function processBuild(build: AppBuild) {
 
   // await $`bunx electron .`.cwd(buildModdedDir);
 
-  await $`bunx electron-builder`.cwd(buildModdedDir);
+  await $`bun x electron-builder`.cwd(buildModdedDir);
 
   logProgress(`✔️   Done`);
 

@@ -1,4 +1,5 @@
 import customStyles from "./custom-themes.css?inline";
+import { initVibeEngine } from "./vibe-engine";
 
 const stylesheetName = "yandex-music-mod-custom-themes-style";
 
@@ -30,18 +31,19 @@ async function updateTheme() {
 
   document.getElementById(stylesheetName)?.remove();
 
-  if (enabled && accent) {
-    const styleSheet = document.createElement("style");
-    styleSheet.id = stylesheetName;
-    styleSheet.innerHTML = customStyles;
+  const styleSheet = document.createElement("style");
+  styleSheet.id = stylesheetName;
+  let css = "";
 
-    styleSheet.innerHTML += `
+  if (enabled && accent) {
+    css += customStyles;
+    css += `
       :root {
         --yandexMusicModAccent: ${accent};
       }`;
 
     if (playerColorsReplaceEnabled) {
-      styleSheet.innerHTML += `
+      css += `
         .ym-dark-theme 
         section[data-test-id="PLAYERBAR_DESKTOP"]
         {
@@ -66,47 +68,52 @@ async function updateTheme() {
         }
       `;
     }
+  }
 
-    clearInterval(disableVibeAnimationTimer);
+  clearInterval(disableVibeAnimationTimer);
 
-    if (disableVibeAnimation) {
-      styleSheet.innerHTML += `
-        div[data-test-id="VIBE_BLOCK"] {
-            height: 32vh !important;
-            min-height: unset !important;
-        }
-        div[data-test-id="VIBE_ANIMATION"] {
-          display: none!important;
-        }
-          `;
+  if (disableVibeAnimation) {
+    css += `
+      div[data-test-id="VIBE_BLOCK"] {
+          height: 32vh !important;
+          min-height: unset !important;
+      }
+      div[data-test-id="VIBE_ANIMATION"] {
+        display: none!important;
+      }
+        `;
 
-      disableVibeAnimationTimer = setInterval(() => {
-        sendMessageToWorkers("vibe-animation-worker-disable", undefined);
-      }, 2000);
-    } else {
-      sendMessageToWorkers("vibe-animation-worker-enable", undefined);
-    }
+    disableVibeAnimationTimer = setInterval(() => {
+      sendMessageToWorkers("vibe-animation-worker-disable", undefined);
+    }, 2000);
+  } else {
+    sendMessageToWorkers("vibe-animation-worker-enable", undefined);
+  }
 
-    if (disableExplicitMark) {
-      styleSheet.innerHTML += `
-        span[class*="Meta_explicitMarkContainer__"], svg[class*="ExplicitMarkIcon_"], svg[class*="explicitMark__"] {
+  if (disableExplicitMark) {
+    css += `
+      span[class*="Meta_explicitMarkContainer__"], svg[class*="ExplicitMarkIcon_"], svg[class*="explicitMark__"] {
+        display: none!important;
+      }
+    `;
+  }
+
+  if (hiddenMenuItems && hiddenMenuItems.length > 0) {
+    for (const menuItem of hiddenMenuItems) {
+      css += `
+        aside[data-test-id="NAVBAR"] li:has(a[href="/${menuItem}"]) {
           display: none!important;
         }
       `;
     }
+  }
 
-    if (hiddenMenuItems && hiddenMenuItems.length > 0) {
-      for (const menuItem of hiddenMenuItems) {
-        styleSheet.innerHTML += `
-          aside[data-test-id="NAVBAR"] li:has(a[href="/${menuItem}"]) {
-            display: none!important;
-          }
-        `;
-      }
-    }
-
+  if (css.trim().length > 0) {
+    styleSheet.innerHTML = css;
     document.head.appendChild(styleSheet);
+  }
 
+  if (enabled && accent) {
     updateVibeBackgroundColor();
   }
 }
@@ -208,6 +215,7 @@ window.yandexMusicMod.onStorageChanged((key: string, value: any) => {
 });
 
 updateTheme();
+initVibeEngine();
 
 // Перехват запросов к backgroundWorker
 (function () {

@@ -1,34 +1,13 @@
 import { initFetchInterceptor } from "~/mod/features/utils";
 
-// Инициализация мода utils для перехвата запросов к yandex api
+// Перехват запросов к Yandex API (нужно для работы плеера и треков)
 initFetchInterceptor();
 
-// Инициализация мода на разблокировку плюса
+// Базовая разблокировка воспроизведения
 import "./features/plus-unlocker";
 
-// Инициализация интерфейса мода
-import "./features/ui/index";
-
-// Инициализация мода на изменение шрифта
-import "./features/font-changer";
-
-// Инициализация мода на изменение размера интерфейса
-import "./features/scale-changer";
-
-// Инициализация мода на кастомные темы
+// Движок живой «Моей волны» и стиль в духе Spotify
 import "./features/custom-themes";
 
-// Инициализация мода на режим разработчика
-import "./features/devtools";
-
-// Инициализация мода авто-выбора качества
-import "./features/auto-best-quality";
-
-// Инициализация renderer части мода discordRPC
-import "./features/discord-RPC/discordRPC";
-
-// Инициализация settings
-import "./features/settings";
-
-// Инициализация мода для переопределения экспериментов
-import "./features/experiments-toggle";
+// Интерфейс Melorvix (Моя волна Studio)
+import "./features/ui/index";

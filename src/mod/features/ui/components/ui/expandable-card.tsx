@@ -1,38 +1,49 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@ui/components/ui/accordion";
 import { cn } from "@ui/lib/utils";
-import { useState } from "react";
+import { useId } from "react";
 
 export function ExpandableCard(props: {
   opened?: boolean | undefined;
   title: string;
+  subtitle?: string | undefined;
+  badge?: React.ReactNode;
   icon?: React.ReactNode;
   children: React.ReactNode;
   titleClassName?: string | undefined;
   contentClassName?: string | undefined;
   className?: string | undefined;
 }) {
-  const [value, setValue] = useState(Math.random().toString());
+  const value = useId();
 
   return (
     <Accordion
       type="single"
       collapsible
-      className={cn("m-3 flex flex-col gap-4 rounded-md px-3 bg-card", props.className)}
+      className={cn("mx-card px-3", props.className)}
       defaultValue={props.opened ? value : undefined}
     >
-      <AccordionItem value={value}>
+      <AccordionItem value={value} className="border-b-0">
         <AccordionTrigger
           className={cn(
-            "hover:text-foreground/80 text-foreground text-md w-full font-semibold cursor-pointer",
+            "text-foreground text-[13.5px] font-semibold w-full cursor-pointer py-2.5",
             props.titleClassName,
           )}
         >
-          <div className="flex items-center gap-3 px-2">
-            {props.icon && <span className="shrink-0">{props.icon}</span>}
-            <span>{props.title}</span>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            {props.icon && <span className="mx-card-icon">{props.icon}</span>}
+            <div className="flex min-w-0 flex-1 flex-col items-start">
+              <span className="truncate leading-tight">{props.title}</span>
+              {props.subtitle && (
+                <span className="text-muted-foreground truncate text-[11.5px] font-normal leading-tight mt-0.5">
+                  {props.subtitle}
+                </span>
+              )}
+            </div>
+            {props.badge && <div className="shrink-0 mr-1">{props.badge}</div>}
           </div>
         </AccordionTrigger>
-        <AccordionContent className={cn("flex flex-col gap-4", props.contentClassName)}>
+        <AccordionContent className={cn("flex flex-col gap-2.5 pb-3 pt-1", props.contentClassName)}>
+          <div className="h-px bg-border mb-1" />
           {props.children}
         </AccordionContent>
       </AccordionItem>
